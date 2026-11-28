@@ -29,6 +29,25 @@ brief is DRAFT ONLY, sanitised like every draft, and the agent never
 edits video or posts. The default (no `--clipper`) run is the frozen
 #1 submission and must stay unchanged.
 
+## #3 Claim checker adapter (Browser Agent, stretch)
+
+Same core, different watcher: `watchers/claim.py` checks claim
+targets (contract + claim page + wallet) two read-only ways — the
+public BSC node (`rpc.py`, `eth_call` only: `isOpen()`,
+`claimable(wallet)`, `balanceOf(wallet)`) and a local headless
+Chromium (`browser.py`, CDP with a `--dump-dom` fallback) that opens
+the claim page and reads what it says. `claim_report.py` renders a
+claim report (window status, claimable amount, page vs chain signals,
+the one action a human must take) instead of a bounty draft. Run
+with `--claim` (mock fixture `fixtures/mock_claims.json`; live mode
+needs no Keenable key). Claim state maps to the shared triage's
+severity and the claimable amount to its reward field — no second
+scoring implementation. A state change (closed → open) is a new item
+(the URL carries a `#state=` fragment); a re-check of the same state
+dedups. The report is DRAFT ONLY, sanitised like every draft, and the
+checker never claims, signs, or spends. The default and `--clipper`
+runs are frozen and must stay unchanged.
+
 ## How to run it
 
 ```bash
@@ -36,6 +55,8 @@ python3 -m bounty_watch --mock            # judge path: no key, no network
 python3 -m bounty_watch --mock --dashboard # live monitor at http://127.0.0.1:8765
 python3 -m bounty_watch --live            # needs KEENABLE_API_KEY in .env
 python3 -m bounty_watch --mock --clipper  # #2 Clipper adapter (Open Track, stretch)
+python3 -m bounty_watch --mock --claim    # #3 Claim checker (Browser Agent, stretch)
+python3 -m bounty_watch --live --claim    # live claim check (no key needed)
 python3 -m unittest discover -s tests -v   # full test suite, stdlib only
 ```
 
@@ -46,12 +67,17 @@ Python 3.12+, standard library only — nothing to install
 
 1. **Read-only.** No wallet, no payment, no messaging code exists in
    this repo. Do not add any. The only outbound calls are Keenable
-   `search` / `fetch` (read-only web reads, `bounty_watch/keenable.py`).
+   `search` / `fetch` (read-only web reads, `bounty_watch/keenable.py`)
+   plus, for the #3 Claim checker only, read-only `eth_call`s to the
+   public BSC node (`bounty_watch/rpc.py`) and read-only page loads
+   in a local headless Chromium (`bounty_watch/browser.py`). The
+   checker never connects a wallet, never clicks, never claims.
 2. **Allow-listed hosts only.** `bounty_watch/config.py` defines
    `ALLOWED_HOSTS` (Keenable API, XE Network, make.fun, zns.bio,
-   GitHub). Check `is_allowed_url()` before every fetch; refuse
-   anything outside the list. Never bypass Cloudflare / Turnstile or
-   scrape behind a login.
+   GitHub, plus — for #3 only — the public BSC node and the CLAF
+   claim page). Check `is_allowed_url()` before every fetch and
+   before every browser navigation; refuse anything outside the list.
+   Never bypass Cloudflare / Turnstile or scrape behind a login.
 3. **No secrets in the repo.** The only credential is
    `KEENABLE_API_KEY`, read from the environment. Never print, log or
    write it to disk. `.env` is gitignored; `.env.example` carries
@@ -100,12 +126,20 @@ bounty_watch/
   draft.py         markdown report generator (never auto-submits)
   sanitize.py      redacts secret-like tokens before drafting
   clip_brief.py    clip-brief renderer for the #2 Clipper adapter
-  watchers/        xe.py, makefun.py, freemint.py, clipper.py (+ base.py)
+  claim_report.py  claim-report renderer for the #3 Claim checker
+  rpc.py           read-only BSC eth_call client for the #3 checker
+  browser.py       local headless Chromium page reader (CDP +
+                   --dump-dom fallback) for the #3 checker
+  watchers/        xe.py, makefun.py, freemint.py, clipper.py,
+                   claim.py (+ base.py)
   dashboard/       stdlib http.server live monitor (app.py)
 fixtures/          mock boards + the duplicates seed (real cases)
                    + mock_clipper.json (6 clip moments, openly mock URLs)
+                   + mock_claims.json (4 canned claim states)
 tests/             unittest, stdlib only; tests/trap-pack/ = Trap Pack runs
                    + test_clipper.py (watcher, triage mapping, briefs, e2e)
+                   + test_claim.py (watcher, triage mapping, reports,
+                     RPC + CDP helpers, e2e)
 ```
 
 ## What a human owns

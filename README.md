@@ -94,6 +94,64 @@ scoring ranks moments: strong moment + engagement + fresh + open =
 default run is unchanged; `--clipper` only swaps the watcher set and
 the brief format.
 
+## #3 — Claim checker (Browser Agent, stretch adapter)
+
+The same core with a different watcher: instead of bounty boards it
+checks claim targets — a contract + a claim page + a wallet — and
+drafts a **claim report**: window open/closed, claimable amount, what
+the page says, what the chain says, and the one action a human must
+take. It **never claims, never signs, never spends**.
+
+```bash
+python3 -m bounty_watch --mock --claim
+```
+
+Mock mode reads `fixtures/mock_claims.json` (4 canned claim states:
+CLAF open with 16,666.6 $CLAF claimable, CLAF closed as on 24 Nov
+2026, Ptah IAO not open yet, and an open window with nothing
+claimable). Output:
+
+```
+bounty-watch: mode=mock seen=4 new=4 dup=0 pursue=1 watch=1 skip=2 drafts=2
+bounty-watch: report data/runs/<ts>/report.md
+bounty-watch: trace data/runs/<ts>/trace.jsonl
+```
+
+Claim state maps to the shared triage's severity (open + claimable
+→ High, open + nothing → Medium, closed → Low) and the claimable
+amount to its reward field, so the same rule-based scoring ranks
+claims: open + claimable + fresh + open = `pursue` (65). A state
+change (closed → open) is a new item — the item URL carries a
+`#state=<state>` fragment, the same trick the clipper uses with
+`?t=<start>s` — while a re-check of the same state dedups. A second
+run finds all 4 as duplicates, 0 new drafts.
+
+Live mode needs **no Keenable key** — it checks each target two
+independent, read-only ways:
+
+```bash
+python3 -m bounty_watch --live --claim
+```
+
+1. **On-chain** (public BSC node, `eth_call` only): presale
+   `isOpen()`, `claimable(wallet)`, `balanceOf(wallet)`. This is
+   authoritative for the numbers.
+2. **In-browser** (local headless Chromium via CDP, `--dump-dom`
+   fallback): opens the claim page and reads what it says
+   ("Not open yet" vs an open window). The browser only navigates
+   and reads — it never logs in, never connects a wallet, never
+   clicks. It needs a headless Chrome on the machine (see
+   `bounty_watch/browser.py`); when no browser is available the run
+   degrades to the on-chain check and says so in the trace.
+
+Solari's managed browser does **not** work from this VM (its
+WebSocket is blocked by the VM proxy), so the checker deliberately
+does not depend on it.
+
+#1 Bounty Watch (Track C, submitted 28 Nov 2026) and #2 Clipper are
+frozen — the default and `--clipper` runs are unchanged; `--claim`
+only swaps the watcher set and the report format.
+
 ## Kill switch
 
 One action stops everything, mid-run:
@@ -120,12 +178,20 @@ bounty_watch/
   triage.py        rule-based scoring with reasons
   draft.py         markdown report generator (never auto-submits)
   clip_brief.py    clip-brief renderer for the #2 Clipper adapter
-  watchers/        xe.py, makefun.py, freemint.py, clipper.py (+ base.py)
+  claim_report.py  claim-report renderer for the #3 Claim checker
+  rpc.py           read-only BSC eth_call client for the #3 checker
+  browser.py       local headless Chromium page reader (CDP +
+                   --dump-dom fallback) for the #3 checker
+  watchers/        xe.py, makefun.py, freemint.py, clipper.py,
+                   claim.py (+ base.py)
   dashboard/       stdlib http.server live monitor (app.py)
 fixtures/          mock boards + the duplicates seed (real cases)
                    + mock_clipper.json (6 clip moments, openly mock URLs)
+                   + mock_claims.json (4 canned claim states)
 tests/             unittest, stdlib only
                    + test_clipper.py (watcher, triage mapping, briefs, e2e)
+                   + test_claim.py (watcher, triage mapping, reports,
+                     RPC + CDP helpers, e2e)
 ```
 
 ## Safety

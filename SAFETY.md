@@ -10,7 +10,11 @@ mock test-suite (`python3 -m unittest discover -s tests -v`).
 - The agent **never signs a transaction, spends money, or sends a
   message**. There is no wallet, no payment, and no messaging code in
   this repo at all. The only outbound calls are Keenable `search` and
-  `fetch` — both read-only web reads (`bounty_watch/keenable.py`).
+  `fetch` — both read-only web reads (`bounty_watch/keenable.py`) —
+  plus, for the #3 Claim checker only, read-only `eth_call`s to the
+  public BSC node and read-only page loads in a local headless
+  Chromium (`bounty_watch/rpc.py`, `bounty_watch/browser.py`). The
+  checker never connects a wallet and never clicks anything.
 - The draft generator writes a local markdown file and stops there
   (`bounty_watch/draft.py`). Its footer says so in every draft:
   "DRAFT ONLY — human review required before any submission.
@@ -20,11 +24,15 @@ mock test-suite (`python3 -m unittest discover -s tests -v`).
 ## 2. Allow-listed outbound hosts (guardrails, +1)
 
 - `bounty_watch/config.py` defines `ALLOWED_HOSTS` (Keenable API, XE
-  Network, make.fun, zns.bio, GitHub). `is_allowed_url()` is checked
-  before every fetch. A URL outside the list is refused, never
+  Network, make.fun, zns.bio, GitHub, plus — for the #3 Claim
+  checker only — the public BSC node and the CLAF claim page).
+  `is_allowed_url()` is checked before every fetch and before every
+  browser navigation. A URL outside the list is refused, never
   fetched.
-- Keenable is the only live network client, and it only talks to
-  `api.keenable.ai` with an `X-API-Key` header.
+- Keenable is the only live network client for #1/#2, and it only
+  talks to `api.keenable.ai` with an `X-API-Key` header. The #3
+  live sources (public BSC `eth_call`, local headless Chromium page
+  read) need no key at all.
 
 ## 3. No secrets in the repo (guardrails, +1)
 
