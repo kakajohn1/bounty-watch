@@ -1,0 +1,94 @@
+[
+  {
+    "deadline": null,
+    "id": "XE-2405",
+    "program": "XE Network testnet bounty",
+    "raw": {
+      "endpoint": "GET /node",
+      "finding": "response field missing from spec",
+      "reporter": "kakajohn1",
+      "submitted": "2026-11-10",
+      "ticket": "XE-2405"
+    },
+    "reward": null,
+    "severity": "Medium",
+    "source": "xe",
+    "status": "TRIAGING",
+    "summary": "GET /node returns a field that the published API spec does not document; spec and implementation disagree. Submitted 2026-11-10 by kakajohn1, triaging, no severity decision yet.",
+    "title": "GET /node spec gap \u2014 field missing from spec",
+    "url": "https://xe.network/board/XE-2405"
+  },
+  {
+    "deadline": null,
+    "id": "XE-2406",
+    "program": "XE Network testnet bounty",
+    "raw": {
+      "finding": "non-block timestamp > 2^53",
+      "related": "XE-0064",
+      "reporter": "kakajohn1",
+      "submitted": "2026-11-10",
+      "ticket": "XE-2406"
+    },
+    "reward": null,
+    "severity": "Medium",
+    "source": "xe",
+    "status": "TRIAGING",
+    "summary": "A non-block timestamp value exceeds 2^53, so it loses integer precision in JSON/JavaScript consumers. Continuation of XE-0064. Submitted 2026-11-10 by kakajohn1, triaging.",
+    "title": "Non-block timestamp exceeds 2^53 (continuation of XE-0064)",
+    "url": "https://xe.network/board/XE-2406"
+  },
+  {
+    "deadline": null,
+    "id": "XE-16711",
+    "program": "XE Network testnet bounty",
+    "raw": {
+      "close_reason": "duplicate",
+      "closed": "2026-11-23",
+      "reporter": "kakajohn1",
+      "submitted": "2026-11-17",
+      "ticket": "XE-16711"
+    },
+    "reward": null,
+    "severity": "Medium",
+    "source": "xe",
+    "status": "CLOSED_DUPLICATE",
+    "summary": "StateBlock schema omits prev_hash, signatures and timestamp fields present in the implementation. Submitted 2026-11-17, closed as duplicate 2026-11-23 (an earlier non-public report was filed first); no reward.",
+    "title": "StateBlock schema missing prev_hash, signatures, timestamp",
+    "url": "https://xe.network/board/XE-16711"
+  },
+  {
+    "deadline": null,
+    "id": "XE-17464",
+    "program": "XE Network testnet bounty",
+    "raw": {
+      "close_reason": "duplicate",
+      "closed": "2026-11-23",
+      "reporter": "kakajohn1",
+      "submitted": "2026-11-17",
+      "ticket": "XE-17464"
+    },
+    "reward": null,
+    "severity": "Medium",
+    "source": "xe",
+    "status": "CLOSED_DUPLICATE",
+    "summary": "StateBlockPage count disagrees with block_count. Submitted 2026-11-17, closed as duplicate 2026-11-23 (an earlier non-public report was filed first); no reward.",
+    "title": "StateBlockPage count vs block_count mismatch",
+    "url": "https://xe.network/board/XE-17464"
+  },
+  {
+    "deadline": null,
+    "id": "XE-2501",
+    "program": "XE Network",
+    "raw": {
+      "demo": true,
+      "fixture": "mock_xe_board.json"
+    },
+    "reward": "bounty per program tiers (up to 50,000 XE for Critical)",
+    "severity": "High",
+    "source": "xe",
+    "status": "NEW",
+    "summary": "DEMO FIXTURE ONLY \u2014 synthetic example so the offline mock run shows a pursue verdict and a full draft. An unauthenticated admin endpoint returns node configuration. NOT a real report; included so judges can see the pursue -> draft path without network access.",
+    "title": "Mock example: unauthenticated admin endpoint exposes node config (demo fixture)",
+    "url": "https://xe.network/board/XE-2501"
+  }
+]

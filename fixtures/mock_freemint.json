@@ -1,0 +1,82 @@
+[
+  {
+    "deadline": null,
+    "id": "freemint-zns-airdrops",
+    "program": "zns.bio/airdrops",
+    "raw": {
+      "kind": "airdrop aggregator",
+      "path": "/airdrops",
+      "site": "zns.bio"
+    },
+    "reward": "airdrop eligibility (not guaranteed)",
+    "severity": null,
+    "source": "freemint",
+    "status": "ACTIVE",
+    "summary": "Daeng's daily airdrop hunting source. Lists free mints and testnet campaigns; check each morning alongside OnChainGM and SurfLayer.",
+    "title": "zns.bio/airdrops \u2014 daily airdrop source (free mints, testnets)",
+    "url": "https://zns.bio/airdrops"
+  },
+  {
+    "deadline": null,
+    "id": "freemint-giwa-testnet",
+    "program": "Giwa testnet (L2 Dunamu/Upbit)",
+    "raw": {
+      "balance_after_gm_eth": 0.00497086,
+      "chain": "Giwa Sepolia",
+      "faucet_amount_eth": 0.005,
+      "gm_contract": "0x7fbc940561892EB797B78Bf9AAd9511Ab4328fC0",
+      "gm_fee_eth": 2.9e-05
+    },
+    "reward": "testnet activity; airdrop not guaranteed",
+    "severity": null,
+    "source": "freemint",
+    "status": "ACTIVE",
+    "summary": "Giwa testnet live. Faucet gave 0.005 test ETH on 2026-11-27; first OnChainGM succeeded the same day (contract 0x7fbc940561892EB797B78Bf9AAd9511Ab4328fC0, fee 0.000029 ETH), balance after 0.00497086 ETH (~170x GM left). SurfLayer missions: faucet, GM, deploy, follow X @ 2 SPT each; daily GM +2 SPT.",
+    "title": "Giwa Sepolia \u2014 faucet + daily on-chain GM (OnChainGM / SurfLayer)",
+    "url": "https://faucet.giwa.io"
+  },
+  {
+    "deadline": null,
+    "id": "freemint-robinhood-testnet",
+    "program": "Robinhood Chain testnet",
+    "raw": {
+      "balance_after_gm_eth": 0.00989936,
+      "chain": "Robinhood testnet",
+      "faucet_amount_eth": 0.01,
+      "faucet_stock_tokens": [
+        "TSLA",
+        "AMZN",
+        "PLTR",
+        "NFLX",
+        "AMD"
+      ],
+      "gm_contract": "0x780Ae565a4104b3099dAb72d9610656b94F1389F",
+      "gm_fee_eth": 0.0001
+    },
+    "reward": "testnet activity; airdrop not guaranteed",
+    "severity": null,
+    "source": "freemint",
+    "status": "ACTIVE",
+    "summary": "Robinhood Chain public testnet. Faucet claimed 2026-11-27: 0.01 test ETH + 5 each of TSLA/AMZN/PLTR/NFLX/AMD stock tokens per 24h. First SurfLayer sayGM succeeded the same day (contract 0x780Ae565a4104b3099dAb72d9610656b94F1389F, 0.0001 ETH), balance after 0.00989936 ETH. NOTE: OnChainGM has NO Robinhood testnet \u2014 only mainnet (chain 4663), do not use it for testnet.",
+    "title": "Robinhood testnet \u2014 faucet + daily GM via SurfLayer sayGM",
+    "url": "https://faucet.testnet.chain.robinhood.com"
+  },
+  {
+    "deadline": "2026-10-06",
+    "id": "freemint-x1-testnet",
+    "program": "X1 testnet",
+    "raw": {
+      "chain": "X1 testnet",
+      "ended": "2026-10-06",
+      "note": "wallet not a valid X1 address",
+      "reward_pool": "5.39M XNT"
+    },
+    "reward": null,
+    "severity": null,
+    "source": "freemint",
+    "status": "ENDED",
+    "summary": "X1 reward testnet (5.39M XNT) finished 6 Oct 2026 and was validator-only. The testnet wallet 0x88e76f091f2549bfd045d0e19afd1746ee24c81e is NOT a valid X1 address (explorer rejects it), so no X1 reward lands there. Do not chase it.",
+    "title": "X1 reward testnet (5.39M XNT) ended 6 Oct 2026 \u2014 validator-only, no reward on this wallet",
+    "url": "https://x1.xyz"
+  }
+]

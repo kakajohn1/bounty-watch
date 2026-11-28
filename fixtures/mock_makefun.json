@@ -1,0 +1,62 @@
+[
+  {
+    "deadline": "2026-11-25",
+    "id": "makefun-tiny-chess-01",
+    "program": "make.fun tiny-chess-01",
+    "raw": {
+      "competition": "tiny-chess-01",
+      "entry": "v2 Deft Pendulum",
+      "final_started": "2026-11-25",
+      "practice_elo": 1364,
+      "prize_first": "$100"
+    },
+    "reward": "$100 (1st place)",
+    "severity": null,
+    "source": "makefun",
+    "status": "FINAL_RUNNING",
+    "summary": "4KB Python chess engine competition. Daeng's v2 'Deft Pendulum' submitted 2026-11-24, practice grade 1,364, qualified for the final starting 2026-11-25. v3 (avg Elo 1,461) was NOT submitted \u2014 approval came after the 01:00 deadline.",
+    "title": "tiny-chess-01 final \u2014 entry v2 'Deft Pendulum' (practice Elo 1,364)",
+    "url": "https://make.fun/competitions/tiny-chess-01"
+  },
+  {
+    "deadline": "2026-12-14",
+    "id": "makefun-token-launch-radar-01",
+    "program": "make.fun token-launch-radar-01",
+    "raw": {
+      "competition": "token-launch-radar-01",
+      "dev_grade": "86.5%",
+      "entries_close": "2026-12-14",
+      "finals_due": "2026-12-28",
+      "repo": "kakajohn1/token-launch-radar",
+      "rows": 442,
+      "submission_id": "01a206aa-949d-74d7-b774-ca52605ff228",
+      "watchlist": "40/40"
+    },
+    "reward": null,
+    "severity": null,
+    "source": "makefun",
+    "status": "SUBMITTED",
+    "summary": "Solana token-launch radar: 442 rows, watchlist 40/40. Submission #2 (ID 01a206aa-949d-74d7-b774-ca52605ff228) scored dev grade 86.5% (11\u20131). Entries close 14 Dec 2026; finals due by 28 Dec 2026. Daeng targets 1st place.",
+    "title": "Token Launch Radar \u2014 dev grade 86.5% (11\u20131), 442 rows, watchlist 40/40",
+    "url": "https://make.fun/competitions/token-launch-radar-01"
+  },
+  {
+    "deadline": "2026-11-25T01:00",
+    "id": "makefun-tiny-chess-v3-missed",
+    "program": "make.fun tiny-chess-01",
+    "raw": {
+      "approval_at": "2026-11-25T12:10",
+      "avg_elo": 1461,
+      "competition": "tiny-chess-01",
+      "deadline": "2026-11-25T01:00",
+      "entry": "v3 v10b"
+    },
+    "reward": "$100 (1st place)",
+    "severity": null,
+    "source": "makefun",
+    "status": "MISSED_DEADLINE",
+    "summary": "v3 engine v10b averaged Elo 1,461 \u2014 stronger than v2 \u2014 but Daeng's approval only came 2026-11-25 12:10 WITA, eleven hours after the 01:00 close. Lesson: get decision-ready work to Daeng with real lead time before hard deadlines.",
+    "title": "tiny-chess v3 (v10b, avg Elo 1,461) missed the 01:00 submission deadline",
+    "url": "https://github.com/kakajohn1/tiny-chess-4k"
+  }
+]
