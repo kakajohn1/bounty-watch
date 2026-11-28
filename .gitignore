@@ -1,0 +1,6 @@
+# Secrets and local run state — never commit these.
+.env
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
