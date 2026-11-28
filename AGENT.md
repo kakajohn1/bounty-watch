@@ -16,12 +16,26 @@ Sources: XE Network board (`bounty.xe.network`), make.fun
 competitions, free-mint / airdrop pages (`zns.bio`). Mock fixtures in
 `fixtures/` let a judge run the whole thing offline.
 
+## #2 Clipper adapter (Open Track, stretch)
+
+Same core, different watcher: `watchers/clipper.py` watches source
+videos for clip-worthy moments and `clip_brief.py` renders a clip
+brief (title, timestamps, hook, hashtags, vertical format) instead of
+a bounty draft. Run with `--clipper` (mock fixture
+`fixtures/mock_clipper.json`, live mode via Keenable search). Clip
+strength maps to the shared triage's severity and the engagement
+signal to its reward field — no second scoring implementation. The
+brief is DRAFT ONLY, sanitised like every draft, and the agent never
+edits video or posts. The default (no `--clipper`) run is the frozen
+#1 submission and must stay unchanged.
+
 ## How to run it
 
 ```bash
 python3 -m bounty_watch --mock            # judge path: no key, no network
 python3 -m bounty_watch --mock --dashboard # live monitor at http://127.0.0.1:8765
 python3 -m bounty_watch --live            # needs KEENABLE_API_KEY in .env
+python3 -m bounty_watch --mock --clipper  # #2 Clipper adapter (Open Track, stretch)
 python3 -m unittest discover -s tests -v   # full test suite, stdlib only
 ```
 
@@ -85,10 +99,13 @@ bounty_watch/
   triage.py        rule-based scoring with reasons
   draft.py         markdown report generator (never auto-submits)
   sanitize.py      redacts secret-like tokens before drafting
-  watchers/        xe.py, makefun.py, freemint.py (+ base.py)
+  clip_brief.py    clip-brief renderer for the #2 Clipper adapter
+  watchers/        xe.py, makefun.py, freemint.py, clipper.py (+ base.py)
   dashboard/       stdlib http.server live monitor (app.py)
 fixtures/          mock boards + the duplicates seed (real cases)
+                   + mock_clipper.json (6 clip moments, openly mock URLs)
 tests/             unittest, stdlib only; tests/trap-pack/ = Trap Pack runs
+                   + test_clipper.py (watcher, triage mapping, briefs, e2e)
 ```
 
 ## What a human owns
