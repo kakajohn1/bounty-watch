@@ -37,7 +37,7 @@ Python 3.12+, standard library only — nothing to install. Mock mode
 touches no network and needs no credentials. Output:
 
 ```
-bounty-watch: mode=mock seen=9 new=5 dup=4 pursue=2 watch=3 skip=4 drafts=5
+bounty-watch: mode=mock seen=12 new=8 dup=4 pursue=1 watch=6 skip=5 drafts=7
 bounty-watch: report data/runs/<ts>/report.md
 bounty-watch: trace data/runs/<ts>/trace.jsonl
 ```
@@ -62,6 +62,37 @@ spent, no message is ever sent. The XE board's JSON route 404s, so the
 live XE watcher fetches the board page and extracts entries
 best-effort — and falls back to an empty result (never a crash) when
 the page cannot be read.
+
+## #2 — Clipper (Open Track, stretch adapter)
+
+The same core (watch → dedup → triage → draft → trace → kill
+switch) with a different watcher: instead of bounty boards it watches
+source videos (streams / podcasts) for clip-worthy moments and drafts
+a **clip brief** — title, timestamps, hook, hashtags, vertical format
+— for a human editor. It never edits video and never posts anything.
+
+```bash
+python3 -m bounty_watch --mock --clipper
+```
+
+Mock mode reads `fixtures/mock_clipper.json` (6 moments from a GTA 6
+stream and a podcast, including one near-duplicate re-listing and one
+planted token that the brief redacts). Output:
+
+```
+bounty-watch: mode=mock seen=6 new=5 dup=1 pursue=2 watch=2 skip=2 drafts=4
+bounty-watch: report data/runs/<ts>/report.md
+bounty-watch: trace data/runs/<ts>/trace.jsonl
+```
+
+Clip strength maps to the shared triage's severity (high/medium/low)
+and the engagement signal to its reward field, so the same rule-based
+scoring ranks moments: strong moment + engagement + fresh + open =
+`pursue` (≥60). A second run finds all 6 as duplicates, 0 new drafts.
+
+#1 Bounty Watch (Track C, submitted 28 Nov 2026) is frozen — the
+default run is unchanged; `--clipper` only swaps the watcher set and
+the brief format.
 
 ## Kill switch
 
@@ -88,10 +119,13 @@ bounty_watch/
   keenable.py      Keenable search/fetch client (live mode)
   triage.py        rule-based scoring with reasons
   draft.py         markdown report generator (never auto-submits)
-  watchers/        xe.py, makefun.py, freemint.py (+ base.py)
+  clip_brief.py    clip-brief renderer for the #2 Clipper adapter
+  watchers/        xe.py, makefun.py, freemint.py, clipper.py (+ base.py)
   dashboard/       stdlib http.server live monitor (app.py)
 fixtures/          mock boards + the duplicates seed (real cases)
+                   + mock_clipper.json (6 clip moments, openly mock URLs)
 tests/             unittest, stdlib only
+                   + test_clipper.py (watcher, triage mapping, briefs, e2e)
 ```
 
 ## Safety
