@@ -34,6 +34,10 @@ ALLOWED_HOSTS = (
     "www.zns.bio",
     "github.com",
     "api.github.com",
+    # #3 Claim checker (read-only): the public BSC node for eth_call
+    # and the CLAF claim page for the in-browser status read.
+    "bsc-dataseed1.binance.org",
+    "claim.claf.markets",
 )
 
 
@@ -68,14 +72,21 @@ class Config:
         return self.data_dir / "registry.db"
 
 
-def load_config(env: dict | None = None) -> Config:
-    """Build a Config from the environment. Never logs the API key."""
+def load_config(env: dict | None = None, needs_keenable: bool = True) -> Config:
+    """Build a Config from the environment. Never logs the API key.
+
+    ``needs_keenable`` is False for adapters whose live sources do
+    not use Keenable at all (the #3 Claim checker reads a public RPC
+    and a public page) — those live runs must not demand a key they
+    will never use. The default (True) keeps the frozen #1/#2 live
+    behaviour: live mode without a key is refused up front.
+    """
     e = os.environ if env is None else env
     mode = (e.get("BOUNTY_WATCH_MODE") or "mock").strip().lower()
     if mode not in ("mock", "live"):
         raise ValueError('BOUNTY_WATCH_MODE must be "mock" or "live"')
     key = e.get("KEENABLE_API_KEY") or None
-    if mode == "live" and not key:
+    if mode == "live" and needs_keenable and not key:
         raise ValueError(
             "live mode needs KEENABLE_API_KEY (or run with --mock). "
             "Get a key at https://app.keenable.ai/console/api-keys"

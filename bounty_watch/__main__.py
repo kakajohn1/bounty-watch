@@ -11,6 +11,9 @@ Usage:
     python3 -m bounty_watch --mock --dashboard  # run, then serve the monitor
     python3 -m bounty_watch --mock --no-seed  # skip seeding the registry
     python3 -m bounty_watch --mock --clipper  # #2 Clipper adapter (Open Track)
+    python3 -m bounty_watch --mock --claim    # #3 Claim checker (Browser Agent)
+    python3 -m bounty_watch --live --claim    # live claim check (public RPC
+                                               # + local browser, no key needed)
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from bounty_watch.claim_report import render_claim_report
 from bounty_watch.clip_brief import render_clip_brief
 from bounty_watch.config import load_config
 from bounty_watch.items import Item
@@ -33,15 +37,21 @@ def _discover_watchers(track: str = "bounty") -> list:
     """Find every Watcher subclass in the watcher modules (any name).
 
     ``track`` selects the adapter: "bounty" (default, the frozen #1
-    submission — xe, makefun, freemint) or "clipper" (#2 Open Track
-    adapter — the clipper watcher only). The default path is
-    untouched by the clipper; the clipper path reuses the same run
-    loop, registry, triage, trace and kill switch.
+    submission — xe, makefun, freemint), "clipper" (#2 Open Track
+    adapter — the clipper watcher only) or "claim" (#3 Browser Agent
+    adapter — the claim checker only). The default path is untouched
+    by the adapters; each adapter path reuses the same run loop,
+    registry, triage, trace and kill switch.
     """
     if track == "clipper":
         from bounty_watch.watchers import clipper
 
         return [clipper.ClipperWatcher()]
+
+    if track == "claim":
+        from bounty_watch.watchers import claim
+
+        return [claim.ClaimWatcher()]
 
     from bounty_watch.watchers import freemint, makefun, xe
 
@@ -63,7 +73,10 @@ def _discover_watchers(track: str = "bounty") -> list:
 
 def run(config, trace: Trace, track: str = "bounty") -> dict:
     """Execute one pass. Returns a summary dict (also written to report.md)."""
-    sources = ["clipper"] if track == "clipper" else ["xe", "makefun", "freemint"]
+    sources = {
+        "clipper": ["clipper"],
+        "claim": ["claim"],
+    }.get(track, ["xe", "makefun", "freemint"])
     kill = KillSwitch(config.kill_file)
     kill.check()
     trace.run_start(config.mode, sources)
@@ -124,10 +137,13 @@ def run(config, trace: Trace, track: str = "bounty") -> dict:
         summary[result.verdict] = summary.get(result.verdict, 0) + 1
         registry.record(item, result.verdict)
         if result.verdict in ("pursue", "watch"):
-            # #2 Clipper renders a clip brief; #1 renders a bounty draft.
-            # Same writer, same trace event, same DRAFT ONLY discipline.
+            # #2 Clipper renders a clip brief, #3 Claim checker a claim
+            # report; #1 renders a bounty draft. Same writer, same
+            # trace event, same DRAFT ONLY discipline.
             if track == "clipper":
                 body = render_clip_brief(item, result)
+            elif track == "claim":
+                body = render_claim_report(item, result)
             else:
                 body = render_draft(item, result)
             path = save_draft(trace.run_dir, item, body)
@@ -140,7 +156,11 @@ def run(config, trace: Trace, track: str = "bounty") -> dict:
 
 
 def _write_report(run_dir: Path, summary: dict, track: str = "bounty") -> Path:
-    title = "Clipper — run report" if track == "clipper" else "Bounty Watch — run report"
+    titles = {
+        "clipper": "Clipper — run report",
+        "claim": "Claim Checker — run report",
+    }
+    title = titles.get(track, "Bounty Watch — run report")
     lines = [
         f"# {title}",
         "",
@@ -160,12 +180,15 @@ def _write_report(run_dir: Path, summary: dict, track: str = "bounty") -> Path:
 def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bounty-watch")
     parser.add_argument("--mock", action="store_true", help="mock mode (default)")
-    parser.add_argument("--live", action="store_true", help="live mode (needs KEENABLE_API_KEY)")
+    parser.add_argument("--live", action="store_true",
+                        help="live mode (needs KEENABLE_API_KEY, except --claim)")
     parser.add_argument("--data-dir", default=None)
     parser.add_argument("--dashboard", action="store_true", help="serve the monitor after the run")
     parser.add_argument("--no-seed", action="store_true")
     parser.add_argument("--clipper", action="store_true",
                         help="#2 Clipper adapter (Open Track) instead of Bounty Watch")
+    parser.add_argument("--claim", action="store_true",
+                        help="#3 Claim checker (Browser Agent) instead of Bounty Watch")
     args = parser.parse_args(argv)
 
     import os
@@ -177,15 +200,21 @@ def main(argv: list | None = None) -> int:
         env["BOUNTY_WATCH_MODE"] = "mock"
     if args.data_dir:
         env["BOUNTY_WATCH_DATA_DIR"] = args.data_dir
+    # Track first: the #3 live sources (public RPC + public page) do
+    # not use Keenable, so a live claim run must not demand its key.
+    track = "bounty"
+    if args.claim:
+        track = "claim"
+    elif args.clipper:
+        track = "clipper"
     try:
-        config = load_config(env)
+        config = load_config(env, needs_keenable=(track != "claim"))
     except ValueError as exc:
         print(f"bounty-watch: {exc}", file=sys.stderr)
         return 2
     config._seed = not args.no_seed
 
     trace = Trace(config.run_dir)
-    track = "clipper" if args.clipper else "bounty"
     try:
         summary = run(config, trace, track)
     except KillSwitchEngaged as exc:
