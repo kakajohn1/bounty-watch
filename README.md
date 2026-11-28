@@ -28,7 +28,7 @@ Prizes it is aiming at: 1st place ($800) and the safety bonus (+4).
 ## Run it (judge path, under 15 minutes, no key, no install)
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/kakajohn1/bounty-watch.git
 cd bounty-watch
 python3 -m bounty_watch --mock
 ```
