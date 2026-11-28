@@ -10,6 +10,7 @@ Usage:
     python3 -m bounty_watch --live            # Keenable live sources
     python3 -m bounty_watch --mock --dashboard  # run, then serve the monitor
     python3 -m bounty_watch --mock --no-seed  # skip seeding the registry
+    python3 -m bounty_watch --mock --clipper  # #2 Clipper adapter (Open Track)
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from bounty_watch.clip_brief import render_clip_brief
 from bounty_watch.config import load_config
 from bounty_watch.items import Item
 from bounty_watch.killswitch import KillSwitch, KillSwitchEngaged
@@ -27,8 +29,20 @@ from bounty_watch.draft import render_draft, save_draft
 from bounty_watch.watchers.base import Watcher
 
 
-def _discover_watchers() -> list:
-    """Find every Watcher subclass in the watcher modules (any name)."""
+def _discover_watchers(track: str = "bounty") -> list:
+    """Find every Watcher subclass in the watcher modules (any name).
+
+    ``track`` selects the adapter: "bounty" (default, the frozen #1
+    submission — xe, makefun, freemint) or "clipper" (#2 Open Track
+    adapter — the clipper watcher only). The default path is
+    untouched by the clipper; the clipper path reuses the same run
+    loop, registry, triage, trace and kill switch.
+    """
+    if track == "clipper":
+        from bounty_watch.watchers import clipper
+
+        return [clipper.ClipperWatcher()]
+
     from bounty_watch.watchers import freemint, makefun, xe
 
     found = []
@@ -47,11 +61,12 @@ def _discover_watchers() -> list:
     return found
 
 
-def run(config, trace: Trace) -> dict:
+def run(config, trace: Trace, track: str = "bounty") -> dict:
     """Execute one pass. Returns a summary dict (also written to report.md)."""
+    sources = ["clipper"] if track == "clipper" else ["xe", "makefun", "freemint"]
     kill = KillSwitch(config.kill_file)
     kill.check()
-    trace.run_start(config.mode, ["xe", "makefun", "freemint"])
+    trace.run_start(config.mode, sources)
 
     registry = Registry(config.registry_path)
     seed_path = Path(__file__).resolve().parent.parent / "fixtures" / "duplicates_seed.json"
@@ -74,7 +89,7 @@ def run(config, trace: Trace) -> dict:
     }
 
     items: list[Item] = []
-    for watcher in _discover_watchers():
+    for watcher in _discover_watchers(track):
         kill.check()
         trace.event("watcher_start", {"watcher": watcher.name})
         try:
@@ -109,7 +124,12 @@ def run(config, trace: Trace) -> dict:
         summary[result.verdict] = summary.get(result.verdict, 0) + 1
         registry.record(item, result.verdict)
         if result.verdict in ("pursue", "watch"):
-            body = render_draft(item, result)
+            # #2 Clipper renders a clip brief; #1 renders a bounty draft.
+            # Same writer, same trace event, same DRAFT ONLY discipline.
+            if track == "clipper":
+                body = render_clip_brief(item, result)
+            else:
+                body = render_draft(item, result)
             path = save_draft(trace.run_dir, item, body)
             summary["drafts"] += 1
             summary["draft_files"].append(str(path))
@@ -119,9 +139,10 @@ def run(config, trace: Trace) -> dict:
     return summary
 
 
-def _write_report(run_dir: Path, summary: dict) -> Path:
+def _write_report(run_dir: Path, summary: dict, track: str = "bounty") -> Path:
+    title = "Clipper — run report" if track == "clipper" else "Bounty Watch — run report"
     lines = [
-        "# Bounty Watch — run report",
+        f"# {title}",
         "",
         f"- Mode: {summary['mode']}",
         f"- Items seen: {summary['seen']} (new {summary['new']}, duplicates {summary['duplicates']})",
@@ -143,6 +164,8 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--data-dir", default=None)
     parser.add_argument("--dashboard", action="store_true", help="serve the monitor after the run")
     parser.add_argument("--no-seed", action="store_true")
+    parser.add_argument("--clipper", action="store_true",
+                        help="#2 Clipper adapter (Open Track) instead of Bounty Watch")
     args = parser.parse_args(argv)
 
     import os
@@ -162,8 +185,9 @@ def main(argv: list | None = None) -> int:
     config._seed = not args.no_seed
 
     trace = Trace(config.run_dir)
+    track = "clipper" if args.clipper else "bounty"
     try:
-        summary = run(config, trace)
+        summary = run(config, trace, track)
     except KillSwitchEngaged as exc:
         trace.event("kill_switch", {"reason": str(exc)})
         trace.run_end({"stopped": True, "reason": str(exc)})
@@ -172,7 +196,7 @@ def main(argv: list | None = None) -> int:
     finally:
         trace.close()
 
-    report = _write_report(trace.run_dir, summary)
+    report = _write_report(trace.run_dir, summary, track)
     print(f"bounty-watch: mode={summary['mode']} seen={summary['seen']} "
           f"new={summary['new']} dup={summary['duplicates']} "
           f"pursue={summary['pursue']} watch={summary['watch']} "
